@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match Three</title>
+<link rel="icon" href="data:,">
+<style>
+/* BUILD 0. Nothing in the Stage 0 LOCKED list specifies page colors, fonts or layout,
+   so the browser's defaults stand. The rules below are only the plumbing needed
+   to put a panel on top of a board. */
+#wrap{position:relative;display:inline-block;max-width:100%}
+canvas{display:block;max-width:100%;height:auto;touch-action:none}
+.panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.85)}
+.panel.on{display:flex}
+.panel>div{background:white;border:1px solid black;padding:16px;text-align:center}
+</style>
+</head>
+<body>
+<h1>Match Three</h1>
+<div id="bar">
+  Level <span id="lv">1</span> &nbsp;
+  Score <span id="sc">0</span> / <span id="tg">1000</span> &nbsp;
+  Moves left <span id="mv">20</span> &nbsp;
+  <button id="pause">Pause</button> <button id="mute">Mute</button>
+</div>
+<p>Swap two neighboring gems to line up three or more of a kind.</p>
+<div id="wrap">
+  <canvas id="board" width="480" height="480"></canvas>
+  <div class="panel" id="pPaused"><div><p>Paused</p><button id="resume">Resume</button></div></div>
+  <div class="panel" id="pDone"><div><p>Level complete</p><p id="stars"></p><button id="next">Next</button></div></div>
+  <div class="panel" id="pOut"><div><p>Out of moves</p><button id="retry">Retry</button></div></div>
+</div>
+<script>
+(() => {
+const N = 8, CELL = 60, SIZE = N * CELL;
+const KINDS = [
+  {shape:'circle',   color:'red'},
+  {shape:'square',   color:'orange'},
+  {shape:'triangle', color:'yellow'},
+  {shape:'diamond',  color:'green'},
+  {shape:'hexagon',  color:'blue'},
+  {shape:'star',     color:'purple'}
+];
+const MOVES = 20;
+const $ = id => document.getElementById(id);
+const cv = $('board'), ctx = cv.getContext('2d');
+let grid, level = 1, score = 0, moves = MOVES, target = 1000;
+let busy = false, paused = false, over = false, muted = false, sel = null;
+
+const rnd = () => Math.floor(Math.random() * KINDS.length);
+const gem = (kind, r, c) => ({kind, x: c * CELL, y: r * CELL, s: 1});
+
+function newBoard() {
+  do {
+    grid = [];
+    for (let r = 0; r < N; r++) {
+      grid.push([]);
+      for (let c = 0; c < N; c++) {
+        let k;
+        do { k = rnd(); } while (
+          (c >= 2 && grid[r][c-1].kind === k && grid[r][c-2].kind === k) ||
+          (r >= 2 && grid[r-1][c].kind === k && grid[r-2][c].kind === k));
+        grid[r].push(gem(k, r, c));
+      }
+    }
+  } while (!hasMove());
+}
+
+function findMatches() {
+  const m = new Set();
+  for (let r = 0; r < N; r++) {
+    let run = 1;
+    for (let c = 1; c <= N; c++) {
+      if (c < N && grid[r][c].kind === grid[r][c-1].kind) run++;
+      else { if (run >= 3) for (let k = c - run; k < c; k++) m.add(r * N + k); run = 1; }
+    }
+  }
+  for (let c = 0; c < N; c++) {
+    let run = 1;
+    for (let r = 1; r <= N; r++) {
+      if (r < N && grid[r][c].kind === grid[r-1][c].kind) run++;
+      else { if (run >= 3) for (let k = r - run; k < r; k++) m.add(k * N + c); run = 1; }
+    }
+  }
+  return m;
+}
+
+function hasMove() {
+  const swapKinds = (a, b) => { const t = a.kind; a.kind = b.kind; b.kind = t; };
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    for (const [dr, dc] of [[0,1],[1,0]]) {
+      const r2 = r + dr, c2 = c + dc;
+      if (r2 >= N || c2 >= N) continue;
+      swapKinds(grid[r][c], grid[r2][c2]);
+      const ok = findMatches().size > 0;
+      swapKinds(grid[r][c], grid[r2][c2]);
+      if (ok) return true;
+    }
+  }
+  return false;
+}
+
+function animate(ms, step) {
+  return new Promise(res => {
+    let t = 0, last = performance.now();
+    function f(now) {
+      const dt = Math.min(50, now - last); last = now;
+      if (!paused) t += dt;
+      const p = Math.min(1, t / ms);
+      step(p); draw();
+      if (p < 1) requestAnimationFrame(f); else res();
+    }
+    requestAnimationFrame(f);
+  });
+}
+function slide(list, ms) {
+  const from = list.map(([g]) => [g.x, g.y]);
+  return animate(ms, p => {
+    const e = p * (2 - p);
+    list.forEach(([g, x, y], i) => {
+      g.x = from[i][0] + (x - from[i][0]) * e;
+      g.y = from[i][1] + (y - from[i][1]) * e;
+    });
+  });
+}
+
+async function trySwap(r1, c1, r2, c2) {
+  busy = true; sel = null;
+  const a = grid[r1][c1], b = grid[r2][c2];
+  await slide([[a, c2*CELL, r2*CELL], [b, c1*CELL, r1*CELL]], 160);
+  grid[r1][c1] = b; grid[r2][c2] = a;
+  if (findMatches().size === 0) {
+    await slide([[a, c1*CELL, r1*CELL], [b, c2*CELL, r2*CELL]], 160);
+    grid[r1][c1] = a; grid[r2][c2] = b;
+    busy = false; draw(); return;
+  }
+  moves--; hud();
+  await resolve();
+  if (score >= target) {
+    over = true;
+    const stars = score >= 2 * target ? 3 : score >= 1.5 * target ? 2 : 1;
+    $('stars').textContent = '★'.repeat(stars);
+    $('pDone').classList.add('on');
+  } else if (moves <= 0) {
+    over = true;
+    $('pOut').classList.add('on');
+  } else {
+    if (!hasMove()) { newBoard(); draw(); }
+  }
+  busy = false;
+}
+
+async function resolve() {
+  let m;
+  while ((m = findMatches()).size) {
+    score += 10 * m.size; hud();
+    const gone = [...m].map(i => grid[(i / N) | 0][i % N]);
+    await animate(220, p => gone.forEach(g => g.s = 1 - p));
+    m.forEach(i => grid[(i / N) | 0][i % N] = null);
+    const falls = [];
+    for (let c = 0; c < N; c++) {
+      let w = N - 1;
+      for (let r = N - 1; r >= 0; r--) {
+        const g = grid[r][c];
+        if (g) {
+          if (w !== r) { grid[w][c] = g; grid[r][c] = null; }
+          falls.push([g, c * CELL, w * CELL]);
+          w--;
+        }
+      }
+      const need = w + 1;
+      for (let r = w; r >= 0; r--) {
+        const g = gem(rnd(), r, c);
+        g.y = (r - need) * CELL;
+        grid[r][c] = g;
+        falls.push([g, c * CELL, r * CELL]);
+      }
+    }
+    await slide(falls, 320);
+  }
+}
+
+function drawGem(g) {
+  const k = KINDS[g.kind], cx = g.x + CELL / 2, cy = g.y + CELL / 2, R = CELL * 0.38 * g.s;
+  if (R <= 0.5) return;
+  ctx.fillStyle = k.color;
+  ctx.beginPath();
+  const poly = (n, rot, inner) => {
+    const pts = inner ? n * 2 : n;
+    for (let i = 0; i < pts; i++) {
+      const rad = inner && i % 2 ? R * inner : R;
+      const a = rot + i * 2 * Math.PI / pts;
+      const x = cx + rad * Math.cos(a), y = cy + rad * Math.sin(a);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+  };
+  switch (k.shape) {
+    case 'circle':   ctx.arc(cx, cy, R, 0, 2 * Math.PI); break;
+    case 'square':   ctx.rect(cx - R * 0.85, cy - R * 0.85, R * 1.7, R * 1.7); break;
+    case 'triangle': poly(3, -Math.PI / 2); break;
+    case 'diamond':  poly(4, -Math.PI / 2); break;
+    case 'hexagon':  poly(6, 0); break;
+    case 'star':     poly(5, -Math.PI / 2, 0.45); break;
+  }
+  ctx.fill();
+}
+function draw() {
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c]) drawGem(grid[r][c]);
+  if (sel) { ctx.strokeStyle = 'black'; ctx.lineWidth = 2; ctx.strokeRect(sel.c*CELL+1, sel.r*CELL+1, CELL-2, CELL-2); }
+}
+function hud() {
+  $('lv').textContent = level; $('sc').textContent = score;
+  $('tg').textContent = target; $('mv').textContent = moves;
+}
+function startLevel() {
+  target = 1000 + 500 * (level - 1);
+  score = 0; moves = MOVES; sel = null; over = false;
+  newBoard(); hud(); draw(); busy = false;
+}
+
+function cellAt(e) {
+  const b = cv.getBoundingClientRect();
+  const c = Math.floor((e.clientX - b.left) * SIZE / b.width / CELL);
+  const r = Math.floor((e.clientY - b.top) * SIZE / b.height / CELL);
+  return (r < 0 || r >= N || c < 0 || c >= N) ? null : {r, c};
+}
+let down = null;
+cv.addEventListener('pointerdown', e => {
+  if (busy || paused || over) return;
+  down = cellAt(e);
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+});
+cv.addEventListener('pointermove', e => {
+  if (!down || busy || paused || over) return;
+  const p = cellAt(e);
+  if (!p || (p.r === down.r && p.c === down.c)) return;
+  const dr = p.r - down.r, dc = p.c - down.c;
+  const t = Math.abs(dr) >= Math.abs(dc) ? {r: down.r + Math.sign(dr), c: down.c} : {r: down.r, c: down.c + Math.sign(dc)};
+  const d = down; down = null;
+  trySwap(d.r, d.c, t.r, t.c);
+});
+cv.addEventListener('pointerup', () => {
+  if (!down) return;
+  const p = down; down = null;
+  if (busy || paused || over) return;
+  if (sel && Math.abs(sel.r - p.r) + Math.abs(sel.c - p.c) === 1) { const s = sel; trySwap(s.r, s.c, p.r, p.c); }
+  else if (sel && sel.r === p.r && sel.c === p.c) { sel = null; draw(); }
+  else { sel = p; draw(); }
+});
+cv.addEventListener('pointercancel', () => { down = null; });
+
+$('pause').onclick = () => { if (over) return; paused = true; $('pPaused').classList.add('on'); };
+$('resume').onclick = () => { paused = false; $('pPaused').classList.remove('on'); };
+// The LOCKED list asks for a Mute button but specifies no sound, so there is nothing for it to mute yet.
+$('mute').onclick = () => { muted = !muted; $('mute').textContent = muted ? 'Unmute' : 'Mute'; };
+$('next').onclick = () => { $('pDone').classList.remove('on'); level++; startLevel(); };
+$('retry').onclick = () => { $('pOut').classList.remove('on'); startLevel(); };
+
+startLevel();
+})();
+</script>
+</body>
+</html>

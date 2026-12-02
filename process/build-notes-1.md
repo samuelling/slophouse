@@ -1,0 +1,11 @@
+BUILD 1 NOTES (exactly what is on screen)
+- Page: unchanged. White background, black text in the browser's default serif font; no look was specified in Stage 0 or Stage 1.
+- Top to bottom: heading "Match Three"; one line reading "Level 1  Score 0 / 500  Moves left 30" followed by one default gray button, "Pause"; the line "Swap two neighboring gems to line up three or more of a kind."; the board.
+- Board: 8x8, no grid lines, no backdrop. Five flat single-color shapes: red circle, orange square, yellow triangle (still faint against white), green diamond, blue hexagon. A selected gem still gets a thin black square outline.
+- Rules as locked in Stage 1: 30 moves; 20 points per line cleared, cascades included; play always runs until Moves left is 0; then "Level complete" with stars if Score is at or above the target, otherwise "Out of moves" showing "Score X / Y" and "Retry". Targets 500, 750, 1000, 1250...
+- Playtest: an automated run that swaps without any planning scored 1380 on level 1 (target 500, 3 stars) and 1260 on level 2 (target 750, 2 stars). With five kinds, cascades are frequent, and a typical level yields roughly 1200 to 1400 points whatever the player does. Reaching the target is close to certain until about level 4 (target 1250); beyond about level 6 (target 1750) it becomes close to impossible, because the score a level yields does not grow while the target does.
+- The player's choice of swap has little effect on the result; nearly any legal swap scores, and cascades supply most of the points.
+- Reshuffle: when no swap is possible the message "No moves available. Shuffling." covers the board for about a second and the gems are rearranged. With five kinds this almost never occurs.
+- No sound exists. There is no Mute button.
+- Panels: white box, thin black border. "Level complete" + stars + "Next". "Out of moves" + "Score X / Y" + "Retry". "Paused" + "Resume".
+- Still not specified, therefore absent: any color scheme, typeface, backdrop, sound, feedback beyond slide and shrink, hints.

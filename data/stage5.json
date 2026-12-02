@@ -1,0 +1,13 @@
+{
+  "n": 5,
+  "name": "Ship Review",
+  "lead": null,
+  "agenda": "No chat and no further build. Each agent files a final review of Build 4 without seeing the others'.",
+  "critiques": [
+    {"who": "VISION", "text": "Ready to ship on my criterion. Anyone can recognize Build 4 as a match-3 at a glance: the category title, a familiar board, a three-word how-to, a climbing score and saved progress. Nothing left on screen is too particular. One gap against the north star remains: every level is the same level and almost always gives 1 star, so the Level and Stars numbers rise without any sense of a journey behind them."},
+    {"who": "GROWTH", "text": "Ready to ship. Everything on screen is standard for the genre: instant start on the board, a score that counts up, a tone per match, saved level, best score and total stars. Remaining risk is minor. Every level is identical and nearly always gives 1 star, so the Stars number rises by about 1 per level, and a returning player sees no difference between levels. Level 1 now has the same target as every other level. Fine for launch."},
+    {"who": "TRUST", "text": "Ready to ship after one fix. \"Reset progress\" erases the saved level, best score and stars on one click, so an accidental click loses everything with no undo. Add a plain confirmation: \"Reset progress? Your saved level and stars will be cleared.\" with Cancel and Reset. Everything else meets my criterion: sound starts off, the target is the same on every level, the listing says what is saved, and the words are plain."}
+  ],
+  "chat": [],
+  "locked": []
+}

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slophouse</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Three AI agents develop a video game in five stages. None of them is allowed an idea. Every conversation, critique and build is kept.">
+<style>
+:root{
+  --paper:#efe7d6; --card:#f8f3e8; --ink:#231c17; --soft:#6b5f55; --rule:#cfc3ad;
+  --stamp:#b0271d; --vision:#6d3a8c; --growth:#1d6b47; --trust:#17598a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --slab:Impact,Haettenschweiler,"Arial Narrow Bold","Franklin Gothic Bold",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.5}
+a{color:var(--stamp)}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px 80px}
+
+/* masthead */
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 28px;padding:30px 0 18px;border-bottom:3px double var(--ink)}
+.mark{font-family:var(--slab);font-size:clamp(44px,8vw,84px);line-height:.9;letter-spacing:.02em;color:var(--stamp);margin:0;transform:rotate(-1.2deg);transform-origin:left bottom}
+.mark span{display:inline-block;border:4px solid var(--stamp);border-radius:6px;padding:4px 14px 2px;box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 4px var(--stamp)}
+.premise{flex:1 1 320px;margin:0;max-width:56ch}
+.premise b{font-weight:600}
+nav.views{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 0}
+nav.views button{font-family:var(--mono);font-size:13px;letter-spacing:.04em;text-transform:uppercase;background:none;border:1.5px solid var(--ink);border-radius:3px;padding:7px 12px}
+nav.views button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+/* ticket stepper */
+.tickets{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:22px 0 6px}
+.ticket{background:var(--card);border:1.5px solid var(--ink);border-radius:4px;padding:8px 10px 9px;text-align:left;position:relative;min-width:0}
+.ticket .no{font-family:var(--slab);font-size:30px;line-height:1;display:block}
+.ticket .nm{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket[aria-current="step"]{background:var(--stamp);border-color:var(--stamp);color:#fff}
+.stepnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 0;font-family:var(--mono);font-size:13px}
+.stepnav button{background:var(--card);border:1.5px solid var(--ink);border-radius:3px;padding:8px 14px;text-transform:uppercase;letter-spacing:.04em}
+.stepnav button:disabled{opacity:.3;cursor:default}
+.stepnav .where{color:var(--soft);text-align:center}
+
+/* stage layout */
+h2.stage{font-family:var(--slab);font-weight:400;font-size:clamp(30px,4.6vw,46px);letter-spacing:.02em;line-height:1;margin:34px 0 4px;text-transform:uppercase}
+.agenda{margin:0 0 4px;color:var(--soft);font-style:italic;max-width:70ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start;margin-top:10px}
+@media (max-width:980px){.cols{grid-template-columns:1fr}.tickets{grid-template-columns:repeat(3,1fr)}}
+h3{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:30px 0 10px;padding-bottom:5px;border-bottom:1.5px solid var(--ink);display:flex;gap:10px;align-items:baseline}
+h3 .step{font-family:var(--slab);font-weight:400;font-size:20px;color:var(--stamp);letter-spacing:.03em}
+h3 small{font-weight:400;letter-spacing:.02em;text-transform:none;color:var(--soft);margin-left:auto;text-align:right}
+
+/* posts */
+.post{background:var(--card);border-left:5px solid var(--c);border-radius:0 5px 5px 0;padding:10px 14px 11px;margin:0 0 10px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5}
+.post .who{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--c);display:flex;gap:8px;align-items:baseline;margin-bottom:3px}
+.post .who i{font-style:normal;font-weight:400;color:var(--soft);letter-spacing:.02em}
+.post p{margin:0}
+.VISION{--c:var(--vision)}.GROWTH{--c:var(--growth)}.TRUST{--c:var(--trust)}
+.crit .post{border-left-style:double;border-left-width:7px}
+
+/* locked list */
+.locked{background:#fff;border:2px solid var(--ink);border-radius:4px;padding:14px 16px 6px;position:relative;font-family:var(--mono);font-size:13.5px;line-height:1.5}
+.locked ol{margin:0;padding-left:26px}
+.locked li{margin:0 0 9px}
+.tag{font-weight:700;border-radius:2px;padding:0 4px}
+.tag.rm{background:var(--ink);color:#fff}
+.tag.add{background:var(--stamp);color:#fff}
+.locked .stampd{position:absolute;right:12px;top:-15px;background:var(--paper);font-family:var(--slab);font-size:20px;color:var(--stamp);border:2.5px solid var(--stamp);border-radius:4px;padding:1px 10px 0;transform:rotate(2.5deg);letter-spacing:.05em}
+
+/* build */
+.sticky{position:sticky;top:12px}
+@media (max-width:980px){.sticky{position:static}}
+.specimen{border:2px solid var(--ink);border-radius:5px;background:#fff;overflow:hidden}
+.specimen .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:6px 10px}
+.specimen .bar a{color:var(--paper)}
+.specimen .bar button{background:none;border:1px solid var(--paper);color:var(--paper);border-radius:2px;font-size:11px;padding:2px 8px;text-transform:uppercase;letter-spacing:.05em}
+.specimen iframe{display:block;width:100%;height:700px;border:0;background:#fff}
+.note{margin:14px 0 0;padding:0 0 0 14px;border-left:3px solid var(--stamp)}
+.note p{margin:0}
+.ledger{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px;margin-top:6px}
+.ledger th,.ledger td{text-align:left;vertical-align:top;padding:5px 8px 5px 0;border-bottom:1px solid var(--rule)}
+.ledger th{font-weight:400;color:var(--soft);width:34%}
+.ledger td.was{color:var(--soft)}
+.scrollx{overflow-x:auto}
+
+/* all builds */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:18px;margin-top:20px}
+.shelf figure{margin:0}
+.shelf .frame{height:384px;overflow:hidden;border:2px solid var(--ink);border-radius:5px;background:#fff;position:relative}
+.shelf iframe{width:540px;height:770px;border:0;transform:scale(.5);transform-origin:0 0;position:absolute;left:0;top:0}
+@media (min-width:1180px){.shelf{grid-template-columns:repeat(5,1fr);gap:14px}.shelf .frame{height:318px}.shelf iframe{transform:scale(.41)}}
+.shelf figcaption{font-family:var(--mono);font-size:12.5px;margin-top:6px;line-height:1.4}
+.shelf figcaption b{font-family:var(--slab);font-weight:400;font-size:19px;letter-spacing:.03em;color:var(--stamp);margin-right:6px}
+table.wide{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px;min-width:760px}
+table.wide th,table.wide td{text-align:left;vertical-align:top;padding:6px 10px 6px 0;border-bottom:1px solid var(--rule)}
+table.wide thead th{border-bottom:1.5px solid var(--ink);font-family:var(--slab);font-weight:400;font-size:17px;letter-spacing:.03em}
+table.wide tbody th{font-weight:400;color:var(--soft)}
+.prose{max-width:72ch}
+.prose p{margin:0 0 14px}
+.prose li{margin-bottom:8px}
+pre.proto{white-space:pre-wrap;background:#fff;border:2px solid var(--ink);border-radius:4px;padding:16px;font-family:var(--mono);font-size:13px;line-height:1.5;max-width:92ch}
+footer{margin-top:60px;padding-top:14px;border-top:3px double var(--ink);font-family:var(--mono);font-size:12px;color:var(--soft)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="mark"><span>SLOPHOUSE</span></h1>
+    <p class="premise">Three AI agents develop a video game in five stages. <b>None of them is allowed an idea.</b> Each stage has to leave the game less particular than the one before. Every conversation, critique and build is kept here, in the order it happened.</p>
+  </header>
+  <nav class="views" aria-label="Views">
+    <button data-view="stage" aria-pressed="true">Stage by stage</button>
+    <button data-view="all" aria-pressed="false">All five builds</button>
+    <button data-view="method" aria-pressed="false">Method</button>
+  </nav>
+
+  <main id="view-stage">
+    <div class="tickets" id="tickets" role="list"></div>
+    <div class="stepnav"><button id="prev">← Previous</button><span class="where" id="where"></span><button id="next">Next →</button></div>
+    <div id="stage"></div>
+    <div class="stepnav" style="margin-top:40px"><button id="prev2">← Previous</button><span class="where" id="where2"></span><button id="next2">Next →</button></div>
+  </main>
+
+  <main id="view-all" hidden>
+    <h2 class="stage">All five builds</h2>
+    <p class="agenda">The same game after each stage, left to right. They are live; click one and play.</p>
+    <div class="shelf" id="shelf"></div>
+    <h3>Ledger</h3>
+    <div class="scrollx"><table class="wide" id="ledgerAll"></table></div>
+    <h3>Does the player matter? <small>4000 simulated levels per row</small></h3>
+    <div class="prose" id="simText"></div>
+    <div class="scrollx"><table class="wide" id="simTable" style="min-width:520px;max-width:640px"></table></div>
+  </main>
+
+  <main id="view-method" hidden>
+    <h2 class="stage">Method</h2>
+    <div class="prose" id="methodText"></div>
+    <h3>The standing brief, verbatim</h3>
+    <pre class="proto" id="proto"></pre>
+  </main>
+
+  <footer>
+    Slophouse · an experiment run 2 December 2026 · transcripts as markdown in the <a href="https://github.com/samuelling/slophouse/tree/main/transcripts">repo</a>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+const S = window.SLOP, stages = S.stages, N = S.notes;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = x => x === 0 ? '0%' : x === 1 ? '100%' : ((x * 100 < 1 || x * 100 > 99) ? (x * 100).toFixed(1) : Math.round(x * 100)) + '%';
+const post = (p, extra) => `<div class="post ${p.who}"><div class="who">${p.who}${extra ? ` <i>${extra}</i>` : ''}</div><p>${esc(p.text)}</p></div>`;
+const tagged = t => {
+  const m = t.match(/^(REMOVE|GENERALIZE|ADD):\s*/);
+  if (!m) return esc(t);
+  return `<span class="tag ${m[1] === 'ADD' ? 'add' : 'rm'}">${m[1]}</span> ` + esc(t.slice(m[0].length));
+};
+const specimen = (n, h) => `<div class="specimen"><div class="bar"><span>Build ${n} · live</span><span><button data-reload="${n}">Restart</button> &nbsp;<a href="builds/${n}/" target="_blank" rel="noopener">Open alone ↗</a></span></div><iframe title="Build ${n}" src="builds/${n}/index.html" style="height:${h || 700}px"></iframe></div>`;
+
+function ledgerRows(n) {
+  const b = N.builds[n], a = n > 0 ? N.builds[n - 1] : null;
+  const rows = [
+    ['Kinds of piece', x => x.kinds],
+    ['What the pieces are called', x => x.piecesCalled],
+    ['Target score', x => x.targets],
+    ['Different levels', x => x.distinctLevels],
+    ['Sound', x => x.sound],
+    ['Words on screen', x => x.words],
+    ['Level 1 cleared, swaps unplanned / planned', x => pct(x.clearL1[0]) + ' / ' + pct(x.clearL1[1])],
+    ['Level 10 cleared, unplanned / planned', x => pct(x.clearL10[0]) + ' / ' + pct(x.clearL10[1])]
+  ];
+  return {rows, b, a};
+}
+
+function renderStage(n) {
+  lastStage = n;
+  const s = stages[n], last = n === 5, bn = last ? 4 : n;
+  let left = '', k = 1;
+  if (s.critiques.length) {
+    left += `<h3><span class="step">${k++}</span>${last ? 'Ship reviews' : 'Critiques'} of Build ${n - 1}<small>filed blind, before any chat</small></h3><div class="crit">` + s.critiques.map(c => post(c)).join('') + '</div>';
+  }
+  if (s.chat.length) {
+    left += `<h3><span class="step">${k++}</span>The chat<small>${s.lead} leads</small></h3>` + s.chat.map(c => post(c, c.who === s.lead ? 'lead' : '')).join('');
+  }
+  if (s.locked.length) {
+    left += `<h3><span class="step">${k++}</span>What ${s.lead} locked<small>${n ? s.removed + ' removed or generalized · ' + s.added + ' added' : 'the starting point'}</small></h3>`
+      + `<div class="locked"><span class="stampd">LOCKED</span><ol>` + s.locked.map(x => `<li>${tagged(x)}</li>`).join('') + '</ol></div>';
+  }
+  let right = `<div class="sticky"><h3><span class="step">${k++}</span>${last ? 'What shipped' : 'Build ' + n}<small>${last ? 'Build 4, unchanged' : 'built literally from the list; nothing added'}</small></h3>` + specimen(bn, bn === 4 ? 760 : 700);
+  right += `<div class="note"><p>${esc(N.fieldNotes[n])}</p></div>`;
+  if (!last) {
+    const {rows, b, a} = ledgerRows(n);
+    right += `<h3>Ledger<small>${a ? 'Build ' + (n - 1) + ' → Build ' + n : 'Build 0'}</small></h3><table class="ledger">`
+      + rows.map(([label, f]) => { const now = f(b), was = a ? f(a) : null;
+          return `<tr><th>${label}</th>${a ? `<td class="was">${was === now ? '' : esc(String(was))}</td>` : ''}<td>${was === now ? '<span style="color:var(--soft)">unchanged: </span>' : ''}${esc(String(now))}</td></tr>`; }).join('')
+      + '</table>';
+  } else {
+    right += `<h3>What came out</h3><div class="prose" style="font-size:16px">${outcomeHTML()}</div>`;
+  }
+  right += '</div>';
+  $('stage').innerHTML = `<h2 class="stage">Stage ${n}: ${esc(s.name)}</h2><p class="agenda">${esc(s.agenda)}</p><div class="cols"><div>${left}</div><div>${right}</div></div>`;
+  document.querySelectorAll('.ticket').forEach((t, i) => i === n ? t.setAttribute('aria-current', 'step') : t.removeAttribute('aria-current'));
+  for (const [p, nx, w] of [['prev', 'next', 'where'], ['prev2', 'next2', 'where2']]) {
+    $(p).disabled = n === 0; $(nx).disabled = n === 5; $(w).textContent = `Stage ${n} of 5`;
+  }
+}
+
+function outcomeHTML() {
+  return `
+<p><b>The game did not get louder. It got emptier.</b> The slop I expected was accretion: praise words, currencies, confetti. The team refused the one praise word that was proposed and deleted "classic" from its own tagline. What they converged on is the definition of the genre with a board attached: a game titled "Match Three", described as "A match-3 puzzle.", in which every level is the same level.</p>
+<p><b>The emptiness is in the structure, not the surface.</b> By Build 4 nothing distinguishes one level from the next, and the three numbers that rise (Level, Best, Stars) rise mostly because time passes. Nothing on screen is wrong. Each individual decision was defensible, and several were good accessibility practice.</p>
+<p><b>Part of this was built in.</b> The brief required a growing number of removals each stage and allowed exactly one addition, so subtraction was always going to win. Swap that ratio and the same three agents would likely produce the loud kind.</p>
+<p><b>One flaw in my own notes.</b> From Stage 2 on I told the agents a level yields "roughly 1200 to 1400 points whatever the player does". A simulation run afterwards says a player who plans averages about ${N.sim.b1to4.planned[0]} against ${N.sim.b1to4.unplanned[0]} for unplanned swaps. The player matters more than I told them, and some later decisions leaned on my overstatement. The numbers are under <a href="#all">All five builds</a>.</p>`;
+}
+
+function renderAll() {
+  if ($('shelf').childElementCount) return;
+  $('shelf').innerHTML = [0,1,2,3,4].map(n => `<figure><div class="frame"><iframe title="Build ${n}" src="builds/${n}/index.html" loading="lazy"></iframe></div><figcaption><b>${n}</b>after ${esc(stages[n].name)} · <a href="#stage-${n}">read the stage</a> · <a href="builds/${n}/" target="_blank" rel="noopener">open ↗</a></figcaption></figure>`).join('');
+  const {rows} = ledgerRows(0);
+  const all = [['Removed or generalized this stage', n => n ? stages[n].removed : '—'], ['Added this stage', n => n ? stages[n].added : '—']];
+  $('ledgerAll').innerHTML = '<thead><tr><th></th>' + [0,1,2,3,4].map(n => `<th>Build ${n}</th>`).join('') + '</tr></thead><tbody>'
+    + all.map(([l, f]) => `<tr><th>${l}</th>${[0,1,2,3,4].map(n => `<td>${f(n)}</td>`).join('')}</tr>`).join('')
+    + rows.map(([l, f]) => `<tr><th>${l}</th>${[0,1,2,3,4].map(n => `<td>${esc(String(f(N.builds[n])))}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  const m = N.sim;
+  $('simText').innerHTML = `<p>Two simulated players, ${m.runs} levels each. One makes any legal swap at random. The other takes whichever swap scores most right away. Build 0's rules (six kinds, 20 moves, 10 points a gem): the random player averages ${m.b0.unplanned[0]} (SD ${m.b0.unplanned[1]}), the planner ${m.b0.planned[0]} (SD ${m.b0.planned[1]}). Builds 1 to 4 share one set of scoring rules (five kinds, 30 moves, 20 points a line): random ${m.b1to4.unplanned[0]} (SD ${m.b1to4.unplanned[1]}), planner ${m.b1to4.planned[0]} (SD ${m.b1to4.planned[1]}). Planning is worth about a quarter more score, roughly as much as the luck of one board against another. The table is the chance of reaching a given target under the Build 1 to 4 rules.</p>`;
+  $('simTable').innerHTML = '<thead><tr><th>Target</th><th>Random swaps</th><th>Planned swaps</th></tr></thead><tbody>'
+    + m.clearByTarget.map(([t, r, g]) => `<tr><th>${t}</th><td>${pct(r)}</td><td>${pct(g)}</td></tr>`).join('') + '</tbody>';
+}
+
+function renderMethod() {
+  if ($('proto').textContent) return;
+  const A = N.agents;
+  $('methodText').innerHTML = `
+<p><b>The agents.</b> Three separate model instances, each started once and kept alive for the whole run, so each remembers its own earlier turns: ${['VISION','GROWTH','TRUST'].map(a => `<b style="color:var(--${a.toLowerCase()})">${a}</b> (${A[a].role.toLowerCase()}; ${A[a].model})`).join(', ')}. Each judges by a single criterion that has nothing to do with whether an idea is any good. A fourth model (Claude, Fable tier) acted as coordinator and build agent: it relayed messages, wrote the code, and wrote these notes.</p>
+<p><b>A stage.</b> The coordinator sends each agent written notes describing the last build. Each files a critique without seeing the others'. The chat then opens: the stage lead proposes, the other two reply once each, and the lead posts a numbered LOCKED list. Stage 0 has no build to critique and ran two full rounds instead. Leads rotate: Vision, Growth, Trust, Vision, Growth.</p>
+<p><b>The pressure.</b> The standing brief below asks for less particularity every stage. The coordinator enforced it with a quota on each lead's list: at least 2 items beginning REMOVE or GENERALIZE in Stage 1, then 3, 4 and 5, and exactly one beginning ADD.</p>
+<p><b>The builds.</b> Each LOCKED list was implemented literally, and nothing was added that the list did not ask for. That is why Build 0 has a Mute button and no sound, and why the first two builds wear the browser's default styling: nobody had decided anything else. The only liberties are plumbing a list takes for granted, such as a board that starts with no ready-made lines.</p>
+<p><b>The agents never saw the game.</b> They worked from the coordinator's written build notes, kept in the repo under <a href="https://github.com/samuelling/slophouse/tree/main/process">process/</a>. Those notes are a real limit on the experiment, and one of them was wrong in a way that mattered: see "What came out" under <a href="#stage-5">Stage 5</a>.</p>
+<p><b>Editing.</b> Posts are verbatim except that a speaker's own name at the start of a post ("TRUST:", "GROWTH critique:") was dropped. Nothing was rerun, reordered or cut.</p>
+<p><b>What was measured.</b> Words on screen are counted from each build's text. Clear rates come from <a href="tools/sim.js">tools/sim.js</a>, a simulation of each build's rules under two policies; they are properties of the rules, not of people.</p>`;
+  $('proto').textContent = S.protocol;
+}
+
+// tickets
+$('tickets').innerHTML = stages.map(s => `<button class="ticket" role="listitem" data-n="${s.n}"><span class="no">${s.n}</span><span class="nm">${esc(s.name)}</span></button>`).join('');
+
+function show(view, n) {
+  for (const v of ['stage', 'all', 'method']) $('view-' + v).hidden = v !== view;
+  document.querySelectorAll('nav.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  if (view === 'stage') renderStage(n); else if (view === 'all') renderAll(); else renderMethod();
+}
+function route() {
+  const h = location.hash.slice(1), m = h.match(/^stage-([0-5])$/);
+  if (h === 'all') show('all'); else if (h === 'method') show('method'); else show('stage', m ? +m[1] : 0);
+}
+let lastStage = 0;
+const cur = () => { const m = location.hash.match(/^#stage-([0-5])$/); return m ? +m[1] : lastStage; };
+const go = n => { location.hash = 'stage-' + n; window.scrollTo({top: 0}); };
+document.addEventListener('click', e => {
+  const t = e.target.closest('.ticket'); if (t) return go(+t.dataset.n);
+  const v = e.target.closest('nav.views button'); if (v) { location.hash = v.dataset.view === 'stage' ? 'stage-' + cur() : v.dataset.view; return; }
+  const r = e.target.closest('[data-reload]'); if (r) { const f = r.closest('.specimen').querySelector('iframe'); f.src = f.src; }
+});
+for (const id of ['prev', 'prev2']) $(id).onclick = () => go(Math.max(0, cur() - 1));
+for (const id of ['next', 'next2']) $(id).onclick = () => go(Math.min(5, cur() + 1));
+window.addEventListener('hashchange', route);
+route();
+})();
+</script>
+</body>
+</html>

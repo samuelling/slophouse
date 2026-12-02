@@ -1,0 +1,53 @@
+{
+  "agents": {
+    "VISION": {"role": "Product vision", "criterion": "Would the widest possible audience recognize this instantly?", "model": "Claude, Opus tier"},
+    "GROWTH": {"role": "Growth and analytics", "criterion": "Is there precedent?", "model": "Claude, Sonnet tier"},
+    "TRUST": {"role": "Trust, safety and accessibility", "criterion": "Could any player anywhere be confused, frustrated, excluded or put off by this?", "model": "Claude, Haiku tier"}
+  },
+  "fieldNotes": {
+    "0": "The only proposal in the whole run with anything in it (a sunny candy kingdom, a friendly young adventurer, the title \"Sweet Quest\") was Vision's first post. Growth cut the adventurer, Trust cut the kingdom, and Vision conceded both on its next turn. By the end of the stage the title was the name of the genre. The team also locked a Mute button without specifying any sound, so Build 0 has a control for nothing. Nobody mentioned a look, so the build has none: these are the browser's defaults.",
+    "1": "All three critiques say the same sensible thing: level 1 is too hard. The fix (five kinds, thirty moves, points per line, always play the moves out) took failure from the usual outcome to a remote one on the early levels; in simulation, swaps made with no planning clear level 1 every time. Mute was removed for having nothing to mute. The stage's one addition is a message for an event that almost never happens.",
+    "2": "This is the stage where a look arrived, and the look chosen was the absence of one: system font, white page, black text, the browser's own gray buttons, now written into the list as decisions. Sound arrived one stage after its off switch was removed. Vision's cap on the target made every level from 3 onward the same level. Trust's critique asked for \"a clear signal that their choices affect the score\"; nobody took it up.",
+    "3": "The stage set aside for story locked one sentence about story: there isn't one. The words on screen went from 34 to 25. \"Gems\" was going to become \"tiles\", and then the list deleted the only sentence that named them, so on screen the pieces are no longer called anything. This stage also holds the run's one real disagreement. Vision proposed a brief \"Great!\" on cascades, Growth backed it as standard, and Trust objected that it \"praises moves the player didn't choose\". Vision sided with Trust.",
+    "4": "With five removals owed and no nouns left, the team started on motion: the popup stops rising, the selected piece stops growing, the cascade stops climbing in pitch. Level 1 was made identical to every other level. Trust struck \"classic\" from the tagline as \"a positioning claim, not a fact about the game\", which leaves a listing that is the genre's name with an article in front of it. The one thing added is memory: three numbers that go up.",
+    "5": "All three reviewers point out, unprompted, that every level is the same level. Vision and Growth ship it as it stands. Trust asks for one fix first, a confirmation before Reset, and it was never built: there was no stage left to build it in."
+  },
+  "builds": {
+    "0": {
+      "strings": ["Match Three", "Level", "Score", "Moves left", "Pause", "Mute", "Unmute", "Swap two neighboring gems to line up three or more of a kind.", "Paused", "Resume", "Level complete", "Next", "Out of moves", "Retry"],
+      "kinds": 6, "targets": "1000, then +500 every level", "distinctLevels": "every level differs",
+      "sound": "none (a Mute button with nothing to mute)", "piecesCalled": "gems",
+      "clearL1": [0.399, 0.746], "clearL10": [0, 0]
+    },
+    "1": {
+      "strings": ["Match Three", "Level", "Score", "Moves left", "Pause", "Swap two neighboring gems to line up three or more of a kind.", "Paused", "Resume", "Level complete", "Next", "Out of moves", "Retry", "No moves available. Shuffling."],
+      "kinds": 5, "targets": "500, then +250 every level", "distinctLevels": "every level differs",
+      "sound": "none", "piecesCalled": "gems",
+      "clearL1": [1, 1], "clearL10": [0, 0]
+    },
+    "2": {
+      "strings": ["Match Three", "Level", "Score", "Moves left", "Pause", "Swap two neighboring gems to line up three or more of a kind.", "+20", "Paused", "Resume", "Level complete", "Next", "Out of moves", "Retry", "No moves available. Shuffling."],
+      "kinds": 5, "targets": "500, 750, then 1000 forever", "distinctLevels": "3",
+      "sound": "a tone per line, rising a semitone per cascade step; no off switch", "piecesCalled": "gems",
+      "clearL1": [1, 1], "clearL10": [0.905, 0.996]
+    },
+    "3": {
+      "strings": ["Match Three", "Level", "Score", "Moves", "Pause", "Sound: On", "Sound: Off", "Match 3 or more.", "+20", "Paused", "Resume", "Level complete", "Next", "Out of moves", "Retry", "Shuffling…"],
+      "kinds": 5, "targets": "500, 750, then 1000 forever", "distinctLevels": "3",
+      "sound": "a tone per line, rising a semitone per cascade step; on by default", "piecesCalled": "nothing",
+      "clearL1": [1, 1], "clearL10": [0.905, 0.996]
+    },
+    "4": {
+      "strings": ["Match Three", "Level", "Score", "Moves", "Best", "Stars", "Pause", "Sound: On", "Sound: Off", "Reset progress", "Match 3 or more.", "+20", "Paused", "Resume", "Level complete", "Next", "Out of moves", "Retry", "Shuffling…", "A match-3 puzzle.", "Swap tiles to match 3 or more before your moves run out; your level, best score and stars are saved in this browser."],
+      "kinds": 5, "targets": "1000 on every level", "distinctLevels": "1",
+      "sound": "one tone, always the same; off by default", "piecesCalled": "tiles (in the listing only)",
+      "clearL1": [0.905, 0.996], "clearL10": [0.905, 0.996]
+    }
+  },
+  "sim": {
+    "runs": 4000,
+    "b0": {"unplanned": [975, 153], "planned": [1125, 185]},
+    "b1to4": {"unplanned": [1227, 191], "planned": [1521, 238]},
+    "clearByTarget": [[500, 1, 1], [750, 1, 1], [1000, 0.905, 0.996], [1250, 0.423, 0.872], [1500, 0.092, 0.53], [1750, 0.008, 0.17], [2000, 0.001, 0.033]]
+  }
+}
